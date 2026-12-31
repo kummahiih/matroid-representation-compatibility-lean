@@ -1,0 +1,192 @@
+[
+  {
+    "key": "mixed-rank",
+    "quote": "The mixed dimension is the sum of the left dimension, the lower image dimension and the quotient rank in (1).",
+    "declaration": "MatroidCompatibility.Block.rank_formula",
+    "statement": "The mixed dimension is the sum of the left dimension, the lower image dimension and the quotient rank in (1).",
+    "assumptions": [
+      "Finite-dimensional vector spaces over one field. The mixed space consists of pairs (u + Db, Yb) with u in U and b in the chosen coefficient space B."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "block",
+    "quote": "One upper block realizes a whole mixed dimension table exactly when one map on the lower kernel realizes its prescribed excesses.",
+    "declaration": "MatroidCompatibility.Block.exists_block_iff",
+    "statement": "One upper block realizes a whole mixed dimension table exactly when one map on the lower kernel realizes its prescribed excesses.",
+    "assumptions": [
+      "Finite-dimensional vector spaces over one field. The mixed space consists of pairs (u + Db, Yb) with u in U and b in the chosen coefficient space B. The index families and nonnegative excess table are fixed."
+    ],
+    "dependencies": [
+      "mixed-rank"
+    ]
+  },
+  {
+    "key": "transport",
+    "quote": "Invertible linear changes of both ambient spaces and the coefficient space preserve the mixed dimension when the subspaces and maps are transported.",
+    "declaration": "MatroidCompatibility.Block.rank_invariant",
+    "statement": "Invertible linear changes of both ambient spaces and the coefficient space preserve the mixed dimension when the subspaces and maps are transported.",
+    "assumptions": [
+      "Finite-dimensional vector spaces over one field. The mixed space consists of pairs (u + Db, Yb) with u in U and b in the chosen coefficient space B. The transformed maps intertwine the given changes of coordinates."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "factor",
+    "quote": "Every linear map factors through a space of its rank by a surjection followed by an injection, and the dual of the surjection is injective.",
+    "declaration": "MatroidCompatibility.Pairing.exists_factor",
+    "statement": "Every linear map factors through a space of its rank by a surjection followed by an injection, and the dual of the surjection is injective.",
+    "assumptions": [
+      "Vector spaces over a field with finite-dimensional target and intermediate space of dimension equal to the rank."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "pairing",
+    "quote": "For a factored kernel map, the quotient rank plus both trace dimensions equals the boundary dimension plus the pairing rank.",
+    "declaration": "MatroidCompatibility.Pairing.quotientRank_eq",
+    "statement": "For a factored kernel map, the quotient rank plus both trace dimensions equals the boundary dimension plus the pairing rank.",
+    "assumptions": [
+      "Finite-dimensional vector spaces over one field. The mixed space consists of pairs (u + Db, Yb) with u in U and b in the chosen coefficient space B. The map on the kernel is factored through a finite-dimensional boundary. The right trace is the inverse image of the annihilator of the supported kernel under the dual of the first factor."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "coefficients",
+    "quote": "On a finite partially ordered set, every integer function is the sum over lower intervals of a unique coefficient function.",
+    "declaration": "MatroidCompatibility.Exposure.coefficients_exist_unique",
+    "statement": "On a finite partially ordered set, every integer function is the sum over lower intervals of a unique coefficient function.",
+    "assumptions": [
+      "Finite partial order. Intervals include their upper endpoint."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "exposure",
+    "quote": "For finite linear data, the count of maps satisfying all inverse image tests equals the weighted sum in (4) with exponents given by the solution space dimensions.",
+    "declaration": "MatroidCompatibility.Exposure.exposure_count",
+    "statement": "For finite linear data, the count of maps satisfying all inverse image tests equals the weighted sum in (4) with exponents given by the solution space dimensions.",
+    "assumptions": [
+      "A finite field, finite test set and finite spaces of linear maps and domain subspaces. Each allowed-set indicator is the sum of its coefficients over subspaces below the argument."
+    ],
+    "dependencies": [
+      "coefficients"
+    ]
+  },
+  {
+    "key": "levels",
+    "quote": "Equality of all ranks is equivalent to agreement on perfect pairings at the interior equal levels.",
+    "declaration": "MatroidCompatibility.Bases.rank_iff",
+    "statement": "Equality of all ranks is equivalent to agreement on perfect pairings at the interior equal levels.",
+    "assumptions": [
+      "The reference and candidate use the same local ranks and sizes with the cut bounds, mixed identity and pairing bounds of Sections 2 and 3. Each table recovers ranks by maximizing one common score over its own bases."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "certificates",
+    "quote": "A pair admits all the required ranks exactly when both sides accept a common coloring.",
+    "declaration": "MatroidCompatibility.Combined.rank_factorization_iff",
+    "statement": "A pair admits all the required ranks exactly when both sides accept a common coloring.",
+    "assumptions": [
+      "The reference and candidate use the same local ranks and sizes with the cut bounds, mixed identity and pairing bounds of Sections 2 and 3. Each table recovers ranks by maximizing one common score over its own bases. For every pair of local choices the interior pairing ranks are obtained by applying a fixed pairing function to the separate traces."
+    ],
+    "dependencies": [
+      "levels"
+    ]
+  },
+  {
+    "key": "free",
+    "quote": "Free combination is equivalent to intersection of every nonempty retained left profile with every nonempty retained right profile.",
+    "declaration": "MatroidCompatibility.Combined.free_combination_iff",
+    "statement": "Free combination is equivalent to intersection of every nonempty retained left profile with every nonempty retained right profile.",
+    "assumptions": [
+      "The reference and candidate use the same local ranks and sizes with the cut bounds, mixed identity and pairing bounds of Sections 2 and 3. Each table recovers ranks by maximizing one common score over its own bases. For every pair of local choices the interior pairing ranks are obtained by applying a fixed pairing function to the separate traces."
+    ],
+    "dependencies": [
+      "certificates"
+    ]
+  },
+  {
+    "key": "count",
+    "quote": "For finite levels and finite left trace spaces with a joint witness, the number of colorings satisfies the product bound of Theorem A.",
+    "declaration": "MatroidCompatibility.Boundary.certificate_bound",
+    "statement": "For finite levels and finite left trace spaces with a joint witness, the number of colorings satisfies the product bound of Theorem A.",
+    "assumptions": [
+      "A Boolean boundary table with one joint witness. The levels, possible left traces and certificate family are finite. Each factor is (1 + n)^n for n possible left traces at that level."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "links",
+    "quote": "When each link occurs on both sides, exact point coincidences are equivalent to distinct link positions and disjoint allocations for unmatched points away from the links.",
+    "declaration": "MatroidCompatibility.Plane.allocations_iff",
+    "statement": "When each link occurs on both sides, exact point coincidences are equivalent to distinct link positions and disjoint allocations for unmatched points away from the links.",
+    "assumptions": [
+      "Each label has either a link or no link. Every link has representatives on both sides. The two point assignments are fixed."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "diagonal",
+    "quote": "Every rectangle cover of a finite diagonal needs at least as many rectangles as diagonal entries.",
+    "declaration": "MatroidCompatibility.Plane.diagonal_lower_bound",
+    "statement": "Every rectangle cover of a finite diagonal needs at least as many rectangles as diagonal entries.",
+    "assumptions": [
+      "The finite relation is equality and the finite family of rectangles covers it exactly."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "gaps",
+    "quote": "The gaps agree exactly when one index attains both separate extrema.",
+    "declaration": "MatroidCompatibility.Gaps.equality_iff",
+    "statement": "The gaps agree exactly when one index attains both separate extrema.",
+    "assumptions": [
+      "Real endpoint functions on one index set. The maximum left endpoint, minimum right endpoint and minimum difference exist and are attained."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "pointwise",
+    "quote": "The joint gap is positive exactly when each index admits its own strict price.",
+    "declaration": "MatroidCompatibility.Gaps.pointwise_price",
+    "statement": "The joint gap is positive exactly when each index admits its own strict price.",
+    "assumptions": [
+      "Real endpoint functions on one index set. The maximum left endpoint, minimum right endpoint and minimum difference exist and are attained."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "common",
+    "quote": "The separate gap is positive exactly when a common strict price exists.",
+    "declaration": "MatroidCompatibility.Gaps.common_price",
+    "statement": "The separate gap is positive exactly when a common strict price exists.",
+    "assumptions": [
+      "Real endpoint functions on one index set. The maximum left endpoint, minimum right endpoint and minimum difference exist and are attained."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "shifts",
+    "quote": "The two positivity tests agree after every common real shift of the gaps exactly when the gaps are equal.",
+    "declaration": "MatroidCompatibility.Gaps.all_shifts",
+    "statement": "The two positivity tests agree after every common real shift of the gaps exactly when the gaps are equal.",
+    "assumptions": [
+      "Real endpoint functions on one index set. The maximum left endpoint, minimum right endpoint and minimum difference exist and are attained."
+    ],
+    "dependencies": []
+  },
+  {
+    "key": "missing",
+    "quote": "If each extremum forces a prescribed class and those classes never occur together, the joint gap is strictly larger.",
+    "declaration": "MatroidCompatibility.Gaps.missing_pair",
+    "statement": "If each extremum forces a prescribed class and those classes never occur together, the joint gap is strictly larger.",
+    "assumptions": [
+      "Real endpoint functions on one index set. The maximum left endpoint, minimum right endpoint and minimum difference exist and are attained. Two class maps are given. All maximizers map to one specified left class and all minimizers to one specified right class. These targets do not co-occur."
+    ],
+    "dependencies": [
+      "gaps"
+    ]
+  }
+]
