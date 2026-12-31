@@ -1,0 +1,666 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,xcolor,geometry}
+\usepackage[scaled=.91]{helvet}
+\geometry{left=23mm,right=23mm,top=23mm,bottom=23mm}
+\usepackage[hypertexnames=false]{hyperref}
+\definecolor{navy}{HTML}{142F44}
+\definecolor{sea}{HTML}{006964}
+\definecolor{mist}{HTML}{EBF5F3}
+\definecolor{ink}{HTML}{152636}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,pdfauthor={Pauli Rikula},pdftitle={When can matroid representations be combined freely?},pdfsubject={Complementary minors, projective boundaries and Euclidean lattice filtrations}}
+\pagestyle{plain}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt plus 1pt minus .8pt}
+\setlength\abovedisplayskip{6pt plus 1pt minus 1pt}
+\setlength\belowdisplayskip{6pt plus 1pt minus 1pt}
+\setlength\abovedisplayshortskip{3pt}
+\setlength\belowdisplayshortskip{4pt}
+\setlength\jot{4pt}
+\setlength\emergencystretch{1.4em}
+\renewcommand{\arraystretch}{1.2}
+\linespread{1.015}
+\raggedbottom
+\newcommand{\F}{\mathbb F_p}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\proj}{\mathbb P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cR}{\mathcal R_p}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\gJ}{g_{\rm joint}}
+\newcommand{\gS}{g_{\rm sep}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Vol}{\operatorname{vol}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\PGL}{\operatorname{PGL}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\ann}{\operatorname{ann}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\proofstart}{\textit{Proof.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\textcolor{sea}{\(\square\)}}
+\newcommand{\head}[1]{\par\addvspace{5pt}{\sffamily\bfseries\large\color{navy}#1\par}\nobreak\vspace{-1pt}}
+\newcommand{\claim}[1]{{\sffamily\bfseries\color{sea}#1}\quad}
+\newcommand{\page}[3]{\clearpage\pdfbookmark[1]{#2}{s#1}\noindent{\color{sea}\sffamily\bfseries\large #1\quad}{\color{navy}\fontsize{20}{24}\selectfont\bfseries #2}\par\nobreak\vspace{2pt}\label{#3}}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{mist}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\setlength{\parskip}{4pt}#1\end{minipage}}\par\endgroup}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Introduction}{intro}
+{\sffamily\bfseries\color{sea}COMBINATORICS \hfill 31 DECEMBER 2026}\par
+\vspace{6pt}
+{\fontsize{28}{32}\selectfont\bfseries\color{navy}When can matroid representations\\be combined freely?\par}
+{\large Pauli Rikula}\par
+\vspace{4pt}
+\head{Abstract}
+A representation of a labeled matroid gives a representation on a chosen set of columns and another after quotienting by their span. We ask when two choices that are each attainable separately can always be made together. Over a prime field we give an exact test using the flats of the two represented minors. Each side computes a set of certificates. A pair extends if and only if the two sets intersect. The number of certificates is bounded in terms of the field and the connectivity of the cut alone.
+
+A rectangle is a set of left choices times a set of right choices. At connectivity two the sharp worst-case number of rectangles needed to cover the relation over $\F$ is $(p-2)!$. When both sides have modular boundary flats of full boundary rank, the test reduces to a smaller minor. For Euclidean lattices free combination lets us optimize two slope bounds independently. Every missing pair is detectable by allowing arbitrary inner products within two orthogonal blocks. We give an infinite family for which every positive diagonal weighting misses the obstruction.
+
+\head{Introduction}
+Suppose we know the rank of every set of columns in a matrix over a finite field. These numbers tell us which groups of columns are linearly independent. They can leave many choices for the actual columns. Divide the labels into two sets, $S$ and $T$. Keep the columns in $S$. For $T$, keep only the parts that remain after taking the quotient by the span of $S$.
+
+Now choose a possible representation for each part. Each choice separately agrees with some full matrix. Can the two choices be made in the \emph{same} full matrix? This is a question about dependence between two choices of representation. All mixed ranks of the full matrix must still be correct.
+
+\panel{\textbf{Why the answer matters.} In a lattice measurement problem, one part supplies the cost of finishing a proposed stage. The other supplies the cost of starting the next one. Selecting the worst case on each side is valid if the choices can always be combined. If they cannot, the two worst cases may describe a lattice that the measurements exclude.}
+
+The obstruction lives in the intersection of two spans. A set of columns on one side cuts out a subspace of this intersection. Only some of these subspaces affect comparisons with the other side. We first find the possible subspaces for a single representation. Then we determine which comparisons matter. In dimension two, the comparison reduces to matching certain points of a projective line and keeping other points apart.
+
+\textbf{Verification scope.} The supplementary Lean project checks the block calculation, the rank-table criterion and several supporting results. The paper gives the geometric interpretations and the remaining proofs. Section 17 specifies the hypotheses and limits of each formal claim.
+
+\page{0}{Definitions and the question}{sec:definitions}
+\head{Representations and minors}
+Fix a prime $p$. The field $\F$ consists of residues modulo $p$. A represented matroid is a finite list of vectors indexed by a label set $E$. What the matroid remembers is the function
+\[
+ r_M(A)=\dim\langle x_e:e\in A\rangle,\qquad A\subseteq E.
+\]
+We write $r(M)=r_M(E)$. Two lists represent the same labeled matroid if these functions agree on every subset. A set is independent when its rank equals its size, spanning when its rank is $r(M)$, and a basis when both hold. A loop is a zero column. Parallel elements are nonzero columns spanning the same line. We keep all labels. The uniform matroid $U_{r,m}$ on $m$ elements has rank function $\min(r,|A|)$. For $r=m$ it is free. A direct sum adds the ranks on disjoint lists. A representation is called rigid here if its projective class is unique.
+
+A representation matrix has these vectors as columns and has full row rank. Two representations are \emph{projectively equivalent} when a single invertible row operation and independent nonzero column scalings take one to the other. The set of equivalence classes is $\cR(M)$. A point of $\proj(V)$ is a one-dimensional subspace of $V$. A projectivity is the map on points induced by a linear isomorphism. The group $\PGL(V)$ acts by these maps.
+
+For $E=S\sqcup T$ the restriction $L=M|S$ uses just the columns of $S$. Deleting $T$ gives the same minor, denoted $M\setminus T$. The contraction $R=M/S$ uses the images of the columns on $T$ in the quotient by the span of $S$. Thus $r_R(B)=r_M(S\cup B)-r_M(S)$. The connectivity $k$ of this cut is the dimension common to the two spans, by the dimension formula.
+
+The dual matroid $M^*$ has as bases the complements of bases of $M$. Its rank on $C$ is $|C|-r(M)+r_M(E\setminus C)$, since the largest intersection of $C$ with a complementary basis is obtained by maximizing the original basis outside $C$. A matrix whose rows are a basis of the null space of the original matrix represents the dual, as the dimension calculation in \S1 shows. In particular $Z=R^*=M^*|T$.
+
+\head{Flats and traces}
+The closure $\cl_M(A)$ consists of labels whose vectors lie in the span of $A$. A flat equals its closure. A hyperplane is a flat of rank $r(M)-1$. The smallest flat consists of the loops. A trace is the intersection of a represented span with the common boundary, expressed in coordinates on that boundary. In the proof we use inverse images to express these intersections. For a subspace $U\le V$, $U^\perp\le V^*$ is the set of linear functionals vanishing on $U$. This annihilator uses no metric.
+
+\head{The quantifiers}
+The simultaneous relation $\Gamma_p(M,S)$ contains the restrictions and contractions of all representations of $M$, taken in pairs. A class is separately extendable if it occurs in some such pair. The two projections are denoted by $\cA,\cB$. Free combination means that for every $x\in\cA$ and every $y\in\cB$ there is a representation giving both. We call this property rectangularity.
+
+\page{A}{The structural theorem}{sec:theorem}
+\claim{Theorem A \enspace$\vert$\enspace A finite test on the two minors}
+For every prime $p$, finite labeled $\F$-representable matroid $M$ and partition $E=S\sqcup T$, put
+\[
+ L=M|S,\qquad R=M/S,\qquad Z=R^*=M^*|T,\qquad
+ k=r_M(S)+r_M(T)-r_M(E).
+\]
+Write $\cR$ for labeled projective representation classes and $\Gamma_p(M,S)$ for the pairs induced by a single representation of $M$. There is a finite set $\Omega$ computed from ranks and $p$, and there are maps
+\[
+ \Phi:\cR(L)\longrightarrow 2^\Omega,\qquad
+ \Psi:\cR(R)\longrightarrow 2^\Omega,
+\]
+computed on each side separately by ranks of linear systems from the represented flats of $L$ and $Z$, respectively. For every pair of labeled projective classes $x,y$,
+\[
+ (x,y)\in\Gamma_p(M,S)\quad\Longleftrightarrow\quad
+ \Phi(x)\cap\Psi(y)\ne\varnothing .
+\]
+Discard indices occurring on only one side, or on neither side. Write $\Phi_0,\Psi_0$ for the resulting maps.
+\panel{\textbf{Free combination holds exactly when every nonempty value of $\Phi_0$ meets every nonempty value of $\Psi_0$.} Once the rank tables of the cut have been fixed, each list is computed on its own minor realization space. An index specifies allowable boundary subspaces, with a single common choice of coordinates across all dimensions.}
+We call the elements of $\Omega$ certificates and the sets of certificates profiles. Let $g_i$ be the number of $i$-subspaces of $\F^k$. One may take
+\[
+ |\Omega|\ \le\ \prod_{i=1}^{k-1}(1+g_i)^{g_i}.
+\]
+For $k=2$ one may take $|\Omega|\le (p-2)!$, and no smaller uniform bound works. There is no assumption on branch-width or the sizes or ranks of the sides.
+
+\head{Proof strategy and scope}
+Factor the unknown off-diagonal block through a $k$-space. Duality turns the right lifting problem into a second problem of intersecting flats. Count the embeddings allowed by each side using linear incidence equations. Only potential bases require a comparison across the cut. This proves Theorem A in \S\S1--4. Sections 5--7 give the projective-line test and sharp bound. Sections 8--9 give smaller minors and rigidity tests.
+
+Sections 9a--15 distinguish the four metric assertions and return to predictive information. Block-orthogonal Euclidean metrics can detect every missing pair. Even all positive diagonal weights together can miss one. Section 16 discusses prior work and a further question. Section 17 states the exact scope of the Lean proofs.
+
+\page{1}{The block map and the two traces}{sec:block}
+Write $\Gamma=\Gamma_p(M,S)$. We use full row rank matrices and allow zero columns.
+
+\claim{Lemma 1}
+Fix $X,Y$ for $L,R$. Write $V=\langle X\rangle$, $K=\ker Y\subseteq\F^T$, $U_A=\langle X_A\rangle$, and $K_B=K\cap\F^B$ using zero extension. For $A\subseteq S$, $C\subseteq T$ put $B=T\setminus C$ and
+\[
+ d(A,C)=r_M(A\cup B)-r_L(A)-r_R(B).
+\]
+The two classes extend together if and only if a linear map $F:K\to V$ satisfies
+\begin{equation}
+ \rk(K_B\xrightarrow{F}V\longrightarrow V/U_A)=d(A,C)
+ \quad\text{for all }A,C. \tag{1}
+\end{equation}
+Its rank is automatically $k$.
+
+\proofstart Choose the first ambient summand to be the span of $S$, then choose a complement. On that summand and on the quotient we may independently change bases and scale the respective columns. Thus every joint witness has a representative
+\[
+ \begin{pmatrix}X&D\\0&Y\end{pmatrix}.
+\]
+Project the span on $A\cup B$ to the lower block. Its image has dimension $r_R(B)$ and its kernel in the upper block is $U_A+D(K_B)$. This gives (1) with $F=D|_K$. Taking $A=C=\varnothing$ gives $k$. Conversely extend $F$ linearly to $\F^T$ to obtain $D$. The same calculation gives every rank of $M$. Two extensions differ by $H_0Y$ for a linear $H_0$, an upper block row operation. If $X'=P X\Delta_S$, $Y'=QY\Delta_T$ with invertible changes and invertible diagonal $\Delta$, then $K'_B=\Delta_T^{-1}K_B$, $U'_A=PU_A$ and $F'=PF\Delta_T$ transports (1) bijectively.\done
+
+\head{Dualizing the contraction}
+Put $W=K^*$ and let $z_t\in W$ evaluate coordinate $t$ on $K$. Their matrix represents $Z$, since their span on $C$ has dimension $\dim K-\dim K_B=|C|-r_R(T)+r_R(B)$. Write $W_C=\langle z_t:t\in C\rangle$. Thus $W_C=K_B^\perp$ by vanishing and dimension. Dual columns scale inversely.
+
+Fix $H=\F^k$. Factor $F=f g^*$ with injections $f:H\hookrightarrow V$, $g:H^*\hookrightarrow W$. Indeed choose $f$ onto $\im F$ and dualize the surjection $f^{-1}F$. Identify double duals by evaluation, so $\lambda(g^*v)=(g\lambda)(v)$. Set
+\[
+ P_A=f^{-1}U_A\le H,\qquad Q_C=g^{-1}W_C\le H^*.
+\]
+We have $g^*K_B=Q_C^\perp$ since $(g^*K_B)^\perp=g^{-1}(K_B^\perp)=Q_C$. Hence (1) reads
+\begin{equation}
+ d(A,C)=k-\dim P_A-\dim Q_C+e(P_A,Q_C), \tag{2}
+\end{equation}
+Here $e(P,Q)$ is the rank of the restriction map $Q\to P^*$ induced by evaluation. Indeed the image is isomorphic to $Q_C^\perp/(P_A\cap Q_C^\perp)$ and the denominator has dimension $\dim P_A-e(P_A,Q_C)$.
+
+\page{2}{Which arrangements can one class expose?}{sec:local}
+The dimensions in (2) are fixed before either representation is chosen. Put $L_0=M/T$ on $S$ and $Z_0=M^*/S$ on $T$. Then
+\begin{align}
+ a_A&=k-d(A,\varnothing)=r_L(A)-r_{L_0}(A),\notag\\
+ b_C&=k-d(\varnothing,C)=r_Z(C)-r_{Z_0}(C). \tag{3}
+\end{align}
+The second equality on each line follows from the contraction and dual rank formulas. As $P_\varnothing=Q_\varnothing=0$, (2) forces $\dim P_A=a_A$ and $\dim Q_C=b_C$. These functions and the mixed table are constant on the respective closures in $L,Z$, by applying (2) to one witness, which exists by hypothesis. Thus flats suffice. Call embeddings giving (3) \emph{locally admissible}. Equivalently, projecting the represented minor modulo the embedded space gives its prescribed quotient $L_0$ or $Z_0$.
+
+\claim{Lemma 2 \enspace$\vert$\enspace Linear exposure test}
+Let a represented minor span $V'$ and write $U_J$ for the span of each flat $J$. Let $D_0$ be a fixed $k$-space. For each flat specify any allowed collection $\mathcal D_J$ of subspaces of $D_0$. One can decide whether there is an injection $h:D_0\hookrightarrow V'$ with $h^{-1}U_J\in\mathcal D_J$ for every $J$, using only linear ranks. This includes prescribing a single entire arrangement.
+
+\proofstart Require the loop flat to have preimage zero, intersecting its list with $\{0\}$. This enforces injectivity. On the finite lattice of subspaces of $D_0$ compute integers $c_J(D)$ recursively by
+\[
+ c_J(D)=\one_{\mathcal D_J}(D)-\sum_{E<D}c_J(E).
+\]
+Thus $\one_{\mathcal D_J}(P)=\sum_{D\le P}c_J(D)$. Expand the product of these indicators and sum over all linear maps. The number of valid injections is exactly
+\begin{equation}
+ \sum_{(D_J)}\left(\prod_J c_J(D_J)\right)
+ p^{\,k\dim V'-\dim\left(\sum_J D_J\otimes U_J^\perp\right)} .\tag{4}
+\end{equation}
+Indeed $D_J\le h^{-1}U_J$ says $\lambda(hv)=0$ for $v\in D_J$, $\lambda\in U_J^\perp$. These equations span the indicated sum in $\Hom(D_0,V')^*$. Their common kernel has the stated cardinality. Positivity is an exact test over the integers. No candidate $F$ is listed.\done
+
+\head{Geometric meaning}
+The Grassmannian $\Gr(i,H)$ is the set of $i$-subspaces of $H$. Forgetting the frame, (3) imposes rank conditions on such a set. Flats $J,J^\prime$ form a modular pair if $r(J)+r(J^\prime)=r(J\cap J^\prime)+r(J\cup J^\prime)$. Their meet is their intersection. For each point $\ell\le D_0$ its incidences $\{J:\ell\le h^{-1}U_J\}$ form a modular cut. They are upward closed, and spans of a modular pair meet in the span of its meet, by dimension equality. These are the flats containing the new point $h\ell$. Applying the ordinary one-point extension theorem to each point separately does not impose their simultaneous linear realization. Formula (4) imposes precisely that condition for the prescribed lists.
+
+\head{Why the entire set of exposures matters}
+For $k=2$ take $L$ free on $m$ elements and $L_0=U_{m-2,m}$, $4\le m\le p+1$. There is one class of $L$, with its coordinate basis. Embed a plane by $m$ pairwise nonproportional nonzero linear forms as its coordinates. Its trace on a coordinate flat is the common kernel of the omitted forms. Dimensions are $2,1,0$ for zero, one or at least two omissions, exactly (3). Thus this one class exposes every ordered set of $m$ distinct points up to projectivity. Picking one embedding in advance can discard genuine partners.
+
+\page{3}{Only complementary bases need to match}{sec:bases}
+We now reduce the interface to a sequence of zero--one tables. Write $l=r(L)$, $z=r(Z)=|T|-r(R)$, so $r(L_0)=l-k$ and $r(Z_0)=z-k$. For $0\le i\le k$ take
+\[
+ \begin{aligned}
+ \mathcal I_i&=\{A\subseteq S:A\text{ independent in }L,\ A\text{ spans }L_0,\ |A|=l-k+i\},\\
+ \mathcal J_i&=\{C\subseteq T:C\text{ independent in }Z,\ C\text{ spans }Z_0,\ |C|=z-k+i\}.
+ \end{aligned}
+\]
+Put $D_i(A,C)=1$ when $A\cup(T\setminus C)$ is a basis of $M$, and $0$ otherwise. We can replace these indices by their flats, choosing a basis for each, since (2)--(3) hold in one actual representation.
+
+\claim{Lemma 3 \enspace$\vert$\enspace Equal dimensions suffice}
+For locally admissible $f,g$, the resulting representation realizes $M$ if and only if for $1\le i<k$
+\begin{equation}
+ D_i(A,C)=\one\{e(P_A,Q_C)=i\}
+ \qquad(A\in\mathcal I_i,\ C\in\mathcal J_i). \tag{5}
+\end{equation}
+
+\proofstart Any basis meeting $S$ in $A$ and $T$ in $B=T\setminus C$ has $A$ independent in $L$ and spanning modulo $T$. Its complement is a dual basis, so $C$ is independent in $Z$ and spans modulo $S$ in the dual. Cardinality gives $|A|-l=|C|-z$. These necessities hold also for the candidate matrix, since the four local matroids agree by (2)--(3) and its rank is $l+r(R)$. More explicitly, its connectivity is $k$ by injectivity of $f,g$, and (3) applied to that matrix recovers both quotients.
+
+Conversely, for the indicated indices, $a_A=b_C=i$ and $r_R(B)=r(R)$ by independence of $C$ in $Z$. Formula (2) gives the rank in the candidate as
+\[
+ (l-k+i)+r(R)+k-2i+e(P_A,Q_C)=r(M)-i+e(P_A,Q_C).
+\]
+Thus (5) checks exactly the possible bases. At $i=0,k$ the pairing is automatically perfect, also in $M$. Equality of basis sets proves the assertion.\done
+
+\head{A bound on the number of row and column types}
+Group the rows of $D_i$ by equality, and do the same for columns. Write $I_i,J_i$ for the sets of types and $\delta_i(u,v)$ for the table on types. A single realization shows $|I_i|,|J_i|\le g_i$ since equal subspaces have equal tests against all opposite subspaces. Here
+\[
+ g_i=|\Gr(i,H)|=\prod_{j=0}^{i-1}\frac{p^k-p^j}{p^i-p^j},
+\]
+by counting ordered independent lists. Distinct subspaces may have the same type. This is the reason to retain sets of allowable subspaces. In exterior coordinates the test in (5) is simply nonvanishing of the pairing of the two Plücker vectors.
+
+\head{Why unequal dimensions disappear}
+A trace of dimension $i$ needs exactly $i$ independent opposite conditions in a basis test. The mixed ranks away from these tests follow by maximizing the size of an independent subset, equivalently by extending such a subset to a basis. For a subset $A'\subseteq E$, its rank is $\max_{B'\ {\rm basis}}|A'\cap B'|$. Thus after the four local matroids have been checked, there is no need to specify lower ranks of singular pairings in (5). The same $f,g$ must work simultaneously at every level.
+
+\page{4}{A finite factorization of compatibility}{sec:factor}
+\claim{Construction of the index set}
+For each $1\le i<k$, color the $i$-subspaces of $H$ by the row types $I_i$ and an extra symbol $*$ for unused. An index $\omega$ consists of one coloring $\omega_i$ for each $i$. This gives at most $\prod_i(1+g_i)^{g_i}$ indices. Its left and right lists are
+\[
+ \begin{aligned}
+ \mathcal U_i(u)&=\{P\in\Gr(i,H):\omega_i(P)=u\},\\
+ \mathcal V_i(v)&=\{Q\in\Gr(i,H^*):\
+ \one\{e(P,Q)=i\}=\delta_i(u,v)
+ \text{ for every }u,\ P\in\mathcal U_i(u)\}.
+ \end{aligned}
+\]
+On the left, require (3) and $P_A\in\mathcal U_i([A])$ at every index in $\mathcal I_i$. On the right, require (3) and $Q_C\in\mathcal V_i([C])$ at every index in $\mathcal J_i$. Intersect requirements referring to the same flat. Let $\omega\in\Phi(x)$ or $\omega\in\Psi(y)$ mean that the respective list test of Lemma 2 succeeds. A change of ambient basis transports all the spans and equations. The resulting maps therefore depend only on the indicated projective classes.
+
+\claim{Proof of Theorem A, general bound}
+In a joint realization color each occupied $P_A$ by $[A]$. This is unambiguous by (5). Leave the rest unused. The same realization meets every opposite list. Conversely, if both tests accept the same $\omega$, take the embeddings independently. All pairs of their traces satisfy (5), so Lemmas 3 and 1 give a joint realization. Thus
+\begin{equation}
+ \Gamma=\bigcup_{\omega\in\Omega}
+ \{x:\omega\in\Phi(x)\}\times\{y:\omega\in\Psi(y)\}. \tag{6}
+\end{equation}
+After removing empty products, the nonempty profiles occur exactly on the two projections. Equation (6) proves the stated intersection criterion. For $k=0,1$ there is a single empty tuple of colors. This recovers free combination in these cases.\done
+
+\head{An intrinsic algebraic decision, even for an unspecified class}
+For either minor choose a labeled basis and use a matrix $[I\mid U]$ in that ordering. Impose zero and nonzero maximal minors according to its bases. In (4) each annihilator can be written by solving on a fixed basis of the flat extended to a matroid basis. Clearing the resulting nonzero determinants makes every rank test a Boolean combination of polynomial equalities. There are finitely many possible integer ranks, so the positivity comparison in (4) can be compiled by taking the union of rank patterns that pass.
+
+To test a proposed profile impose all acceptances and rejections together on this one matrix. Replace $t\ne0$ by $t^{p-1}=1$ and use the indicator $1-t^{p-1}$ for $t=0$. Combine indicators by products and complements. Reduce modulo $u^p-u$ for every variable $u$. A profile occurs exactly when the resulting polynomial is nonzero, by successive univariate interpolation. For the right side work on $Z$. This uses neither a representation space of $M$ nor an enumeration of its maps. The sums and polynomial reductions can be large. The bound controls the interface, without promising efficient local computation.
+
+\head{What is compressed}
+There are at most $2^{|\Omega|}$ different profiles on either side. For this fixed cut one can further identify left profiles if they meet exactly the same occurring right profiles, and dually. This quotient is minimal among deterministic summaries of one class that decide compatibility with every class on the other side. Different neighborhoods must be distinguished, and equal neighborhoods give the same answer to every test.
+
+\page{5}{The projective line, with forbidden points}{sec:plane}
+Assume $k=2$. In each minor call a hyperplane \emph{active} when the dimension in (3) is one. Other hyperplanes have dimension two. The indices of $D_1$ are exactly the bases of active hyperplanes. Write $\Pi=\proj(H^*)$, a set of $p+1$ points. At an active left hyperplane $J$ mark the point $P_J^\perp\in\Pi$, and at an active right hyperplane $J'$ mark $Q_{J'}\in\Pi$. By (5) two points must coincide exactly where $D_1=0$.
+
+Draw an edge for each such zero. In any witness equality of points shows that each component having an edge is complete bipartite, and different such components give distinct points. Order these components once and call them the $t$ links. The isolated vertices on either side are the unmatched hyperplanes. They may coincide on the same side, but none may meet a linked point or an opposite unmatched point.
+
+\panel{\claim{Theorem B \enspace$\vert$\enspace Exact plane criterion}
+A certificate is a tuple of distinct points $(q_1,\ldots,q_t)$ and a subset $U$ of the remaining set $D=\Pi\setminus\{q_1,\ldots,q_t\}$. Each side prescribes $q_j$ throughout link $j$. Allow unmatched hyperplanes to use any points in $U$ on the left and in $D\setminus U$ on the right. Impose (3) on all flats. Use one certificate per simultaneous $\PGL_2(\F)$-orbit. Two classes extend together precisely when their sets of feasible certificates intersect.}
+
+\proofstart In a witness take $U$ to contain all left unmatched points and none of the right ones. Conversely a common certificate enforces equality precisely on the required edges. Lemma 3 suffices. Simultaneous projective transformations are changes of frame, with contragredient change on $H$. Either side can transport its exposure to the same representative of the orbit.\done
+
+\head{A second, explicit exposure test using just hyperplane normals}
+For either represented minor choose a nonzero normal $n_J$ of each hyperplane in the ambient dual. For each active label select an allowed point, and let $q'_J$ be a vector defining the corresponding trace by its kernel in the boundary domain. On the left this represents the selected point. On the right it annihilates that point. Set $q'_J=0$ on inactive labels. The following two conditions are exact.
+\par\textbf{(i)} For every flat $A$ the common kernel of the $q'_J$ for $J\supseteq A$ has its prescribed dimension, including zero on the loop flat.
+\par\textbf{(ii)} There are scalars $c_J\ne0$ on active labels such that
+\[
+ \sum_J d_J n_J=0\quad\Longrightarrow\quad\sum_{J\ {\rm active}}d_Jc_Jq'_J=0.
+\]
+Indeed the span of a flat is the intersection of the represented hyperplanes above it, by extending its basis to a basis of the minor and omitting one added vector at a time. In particular the normals span the ambient dual. Condition (ii) defines a linear map on that dual, and (i) gives its surjectivity and all traces after dualizing. Conversely pullback by an embedding gives both conditions. A basis of relations suffices in (ii). Exclude zero scalars by inclusion--exclusion on this linear system. Formula (4) avoids selecting points individually.
+
+For clarity, the condition on smaller flats in (i) is essential in the test. A flat prescribed dimension zero must see two different active points among its containing hyperplanes. A flat prescribed dimension one must see at least one active point, and all such points must agree. These local constraints come before the cross-ratio comparison.
+
+\page{6}{The sharp number of rectangles}{sec:sharp}
+For a nonempty finite relation let $\operatorname{bc}$ denote the least number of Cartesian products contained in it whose union is the relation, also called its Boolean rank. It is one precisely for a rectangular relation. A set-intersection description with $m$ indices is equivalent to such a cover with at most $m$ products, by (6) and its converse.
+
+\claim{Theorem C}
+Over all cuts of connectivity two over $\F$,
+\[
+ \max_{M,S}\operatorname{bc}\bigl(\Gamma_p(M,S)\bigr)=(p-2)! .
+\]
+
+\proofstart For $p=2,3$ one may use a single index accepted on both sides by uniqueness of labeled projective representation \cite{baker}. Briefly, write $[I\mid U]$ in a fixed basis. The support of $U$ is fixed by exchanges. Over $\mathbb F_3$, on a chordless cycle in the bipartite support graph the two determinant terms are signs. Vanishing or nonvanishing fixes their ratio. Thus for two representations the entrywise ratios have alternating product one on these cycles, hence on every cycle by splitting along chords. Propagation along a spanning forest factors the ratios into row and column factors, and basis columns are rescaled back. Over $\mathbb F_2$ the support alone suffices.
+
+Let $p\ge5$, $n=p+1-t$. If one side has no unmatched labels, give all remaining points to the other. Otherwise take only nonempty proper allocations, since both sides need a point. For $t\ge3$ normalize the first three linked points to $\infty,0,1$. There is exactly one projectivity doing this, by choosing two basis vectors and then fixing their relative scale. The remaining ordered linked choices number $(p-2)!/n!$. With two unmatched sides $n\ge2$ and $2^n-2\le n!$ by checking $2,3$ and induction. This proves the bound for $t\ge3$.
+
+For $t\le2$ there is one linked tuple up to projectivity. Its pointwise stabilizer acts sharply $h$-transitively on the $n=p-2+h$ remaining points, $h=3-t$. For $p\ge7$, sizes less than $h$ contribute at most $h-1$ nonempty orbits. Any larger or equal size can include $h$ fixed points after normalization, giving at most $2^{p-2}-1$ further proper orbits. Their sum is at most $(p-2)!$. For $p=5$ and $h=3,2$, transitivity and complements give one orbit per size, at most five. For $h=1$ the stabilizer acts by cyclic rotations of four points, giving four nonempty proper orbits, with two orbits of pairs.
+
+\head{Attainment}
+Take $L=Z=U_{2,p+1}$ on disjoint lists. Choose both lists to exhaust the line, using annihilator points for $L$ and column points for $Z$, with labels paired by a fixed bijection. Take $f,g$ isomorphisms and build $M$ by Lemma 1. Local dimensions are automatic. Theorem B says precisely that the two labeled lists agree up to projectivity. All lists occur and there are $(p-2)!$ classes by triple normalization. Thus the relation is a permutation matrix. A rectangle contained in it covers at most one entry.\done
+
+This is the classical $\Theta_{p+1}$ configuration \cite{blwz}. In a basis on $T$ its other columns are obtained by evaluating alternating brackets of pairs of line representatives. The upper bound applies across all cuts. Taking direct sums multiplies these permutation sizes, giving the lower bound $((p-2)!)^{\lfloor k/2\rfloor}$ at arbitrary $k$ (add a parallel pair split across the cut for odd $k$). Indeed spans of summands are complementary, so classes and relations factor.
+
+\page{7}{Cross-ratios and exact thresholds}{sec:threshold}
+For $t\ge3$ use the first three linked points as a frame. The remaining normalized coordinates are ordered cross-ratios, with the convention that the first three map to $\infty,0,1$. For any two local exposures the test is equality of these coordinates and disjointness of the unmatched point sets. A fixed class can have several exposures, as in \S2. In particular with no unmatched labels on at least one side, rectangularity is exactly cross-intersection of the retained sets of linked tuples. If each retained set is a singleton this means one constant tuple throughout. Three links alone suffice if one side has no unmatched labels.
+
+For $t\le2$, let $u,v$ bound the numbers of distinct unmatched points needed on the two sides. One may use the numbers of isolated active hyperplanes, or take the maximum over separately extendable classes of the least number in a locally admissible exposure with distinct linked points and all unmatched points avoiding them. A random projectivity aligning the links makes the expected number of forbidden pairs at most $uv/(p+1-t)$. Here one chooses one such exposure per class before varying the frame. Thus $uv<p+1-t$ suffices, as in \cite[Proposition 3]{prev}. If the smaller occupied size is at most $3-t$ and their sum is at most $p+1-t$, transitivity also suffices. For a modular pair of active hyperplanes, their points agree exactly when the trace of their meet has dimension one, by the span identity in \S2.
+
+\head{A complete specialization for two rank-two lists}
+Suppose $k=r(L)=r(Z)=2$, so both embeddings are isomorphisms. Ignore loops and count parallel classes once. Let the lists have $t+u,t+v$ distinct points, with $t$ links. Necessarily $t+u+v\le p+1$. Every class extends separately, by filling the other list from the remaining points. Conversely every such pattern with both lists spanning occurs by Lemma 1. Thus the following conditions are exact for $p\ge5$.
+\[
+ \begin{array}{cl}
+ \toprule
+ t &\text{Necessary and sufficient condition for rectangularity}\\
+ \midrule
+ \ge4 &\text{never}\\
+ 3 & uv=0\\
+ 2 & uv<p-1\\
+ 0,1 & v<\displaystyle\min_{\substack{U\subseteq D\\ |U|=u}}
+             \tau\bigl(\{gU:g\in G_t\}\bigr)\\
+ \bottomrule
+ \end{array}
+\]
+Here $G_t$ is the pointwise stabilizer of the links acting on $D$, the remaining points. It is the full projective group for $t=0$ and the affine group for $t=1$. The transversal number $\tau$ is the least size meeting every member, with value $\infty$ if the family contains the empty set.
+
+\proofstart Four links allow conflicting fourth coordinates. Three links allow a collision whenever both have unmatched labels. For $t=0,1$ a bad opposite set is exactly a transversal, and can be padded to size $v$. For two links normalize to $0,\infty$. Residual points form the cyclic group $\F^\times$ of order $N=p-1$, acting by multiplication. Failure for given $U,V$ means $VU^{-1}=\F^\times$. If $uv\ge N$, in exponent coordinates take $U=\{0,\ldots,u-1\}$ and include in $V$ the residues $-ju$, $0\le j<\lceil N/u\rceil$. These are distinct since the order of $u$ modulo $N$ is at least $\lceil N/u\rceil$. Pad to size $v$. The differences cover the group. The reverse bound follows by counting.\done
+
+\page{8}{When the boundary is itself a minor}{sec:modular}
+An intrinsic hypothesis replaces the exposure problem by ordinary restrictions to two small flats. Put
+\[
+ P=S\cap\cl_M(T),\qquad Q=T\cap\cl_{M^*}(S).
+\]
+These are flats of $L,Z$ respectively. A flat $P$ of $L$ is modular if $r(P)+r(J)=r(P\cap J)+r(P\cup J)$ for every flat $J$ of $L$.
+
+\panel{\claim{Theorem D \enspace$\vert$\enspace Pullback through a minor}
+Suppose $P,Q$ are modular of rank $k$ in $L,Z$, respectively. Set
+\[
+ N=\bigl(M\setminus(S\setminus P)\bigr)/(T\setminus Q).
+\]
+Then $N|P=L|P$, $(N/P)^*=Z|Q$, and for all $x,y$,
+\[
+ (x,y)\in\Gamma_p(M,S)
+ \ \Longleftrightarrow\
+ \bigl(x|P,\ (y^*|Q)^*\bigr)\in\Gamma_p(N,P).
+\]
+Consequently one tests the smaller relation on the two images of the restriction maps and removes isolated vertices there. After removing loops and repeated points on the two represented lists, at most $2(p^k-1)/(p-1)$ labels are needed.}
+
+\proofstart In any joint witness the intersection of the two column spans is $fH$, by the block form. Thus $U_P=fH$ by rank $k$. Dually $W_Q=gH^*$, either by applying the same argument to the dual or from $b_Q=k$, since $Q$ consists of loops of $Z_0$. Write $D=T\setminus Q$. Then $F(K_D)=0$, since $g^*K_D=Q_Q^\perp=0$. Hence contracting $D$ preserves the entire $S$-span injectively. Its images on $P$ realize $L|P$. The right quotient after contracting $P$ is represented by $Y_Q$ modulo $\langle Y_D\rangle$, because $P$ spans the full intersection and every relation modulo $S$ can be canceled using $P$.
+
+More explicitly, the kernel of this last matrix is the coordinate projection of $K$ onto $Q$, canonically $K/K_D$. Its dual identifies with $W_Q$, with columns $z_q$. In the smaller block problem a relation on $Q$ lifts to a vector of $K$ by adding coefficients on $D$. Its upper value is $F$ of that lift, independent of the lift. The induced map $K/K_D\to U_P$ is an isomorphism of rank $k$. This proves necessity and both minor identities.
+
+Conversely, transport a witness of the smaller relation into the fixed spaces $U_P,W_Q$ using Lemma 1. Its embeddings onto them define $f,g$ into the full ambient spaces. For every $A,C$, modularity gives
+\[
+ U_A\cap U_P=U_{\cl_L(A)\cap P},\qquad
+ W_C\cap W_Q=W_{\cl_Z(C)\cap Q}.
+\]
+Indeed the contained spans have the required dimensions. Thus every trace reduces to a trace on the indicated smaller lists, also in any reference witness of $M$. For $A\subseteq P,C\subseteq Q$, contraction subtracts $r_M(D)$ from the mixed rank and $r_R(D)$ from the right rank. These are equal since $F(K_D)=0$. Thus $d_N(A,C)=d_M(A,C)$. Consequently (2) holds everywhere. For compression, omitted zero columns and parallel copies have fixed traces for their labels and unique restorations up to scaling, using duality on the right.\done
+
+\head{Application to the line}
+For $k=2$ Theorem D permits the tests of \S7 on arbitrarily large ambient minors. If both maps onto the projective classes of the two flat restrictions are surjective, the entire rank-two table applies, including the sharp two-link threshold. Without surjectivity one must restrict the smaller relation first. For example, take direct sums with arbitrary representable matroids supported on one side at a time. Their spans are independent of the boundary, so their classes are completely free and the original tests are unchanged.
+
+\page{9}{Higher connectivity and rigidity}{sec:rigid}
+\claim{One modular side suffices for a useful test}
+Under the hypothesis of Theorem D on $P$ alone, if all separately extendable left classes induce the same projective class on $P$, then $\Gamma$ is rectangular. In fact given any right witness, align the requested left representation on $P$ with that witness. The modular span identity preserves every left trace, so retain its right embedding and apply (2). The same holds on the dual side. In particular a uniquely representable modular boundary works even if neither full minor is rigid. If instead the projection from $\cR(M)$ to one side is injective, every vertex on that side has degree one. Rectangularity then holds exactly when the opposite projection is a singleton. This applies when one of the specified minors stabilizes $M$ in this sense \cite{whittle}.
+
+\head{A rank-only certificate from point and hyperplane incidences}
+Compute $e_{AC}=d(A,C)-k+a_A+b_C$. Suppose there are $k+1$ left indices of dimension one and $k$ right indices of dimension one with pairing ranks
+\[
+ e_{A_i C_j}=\delta_{ij}\quad(1\le i,j\le k),\qquad
+ e_{A_0 C_j}=1\quad(1\le j\le k).
+\]
+In each realization normalize these to the coordinate lines, their dual lines and the all-ones line. This is possible since the first $k$ pairings are diagonal and nonzero on the diagonal, and the extra point has all coordinates nonzero. Mark these traces as known.
+
+For any left label intersect the annihilators of all known right traces against which its pairing has rank zero. When the result has dimension $a_A$, mark it as the left trace. Do the dual operation and iterate. Each assertion is forced by containment and dimension. If all labels on \emph{either} side become known, rectangularity follows by aligning any two witnesses as above. It is enough to force the indices in (5) on one side, using Lemma 3.
+
+\claim{A saturation criterion}
+Suppose $k\ge3$ and among $a_A=1$ there are $(p^k-1)/(p-1)$ distinct rows of $e_{AC}$, and as many distinct columns among $b_C=1$. Then $\Gamma$ is rectangular. Indeed, the selected labels exhaust the points and dual points in every witness. The zero pattern identifies all point--hyperplane incidences. The fundamental theorem of projective geometry now gives a linear change of frame. To see the prime-field case directly, incidence preserves all spans as intersections of hyperplanes. Align a hyperplane at infinity and an affine origin. The induced affine bijection $u$ preserves parallelism, so the parallelogram construction gives $u(x+y)=u(x)+u(y)$ for independent $x,y$. For collinear nonzero $x,y$ introduce an independent $z$ and compute $u(x+y+z)$ by grouping $x+(y+z)$ and $(x+y)+z$, allowing $x+y=0$. Cancel $u(z)$. Thus $u$ is additive, hence $\F$-linear, and its values at infinity are forced by directions. Every other trace is recovered as the annihilator of the opposite points pairing to zero. This argument explains why saturation behaves differently for a projective line, where arbitrary permutations preserve point equality.
+
+\head{A sparse sufficient condition}
+Suppose every interior table $D_i$ consists entirely of ones. Count its flat pairs, before grouping by identical rows, as $m_i$. If
+\[
+ \sum_{i=1}^{k-1}m_i\frac{(p^i-1)(p^{k-i}-1)}{(p-1)(p^k-1)}<1,
+\]
+any locally admissible sides combine. Choose a uniformly random relative frame. For each pair a failure needs a point common to its $i$-space and the opposite annihilator of dimension $k-i$. The fraction is their expected number of common points by transitivity. Summing proves that a frame exists with no failure, as required by (5).
+
+\page{9a}{Lattices, sections and volumes}{sec:lattices}
+\head{From a grid to a lattice}
+For a set of coordinate labels $E$, write $\R^E$ for real coordinate space and $\Z^E$ for its integer grid. The axes labeled by $A\subseteq E$ span $\R^A$, using zeros on the other axes. A lattice $\Lambda$ of rank $r$ is the group of all integer linear combinations of $r$ real-linearly independent vectors. Such a generating list is a lattice basis. The rank equals the dimension of the real span.
+
+For a subgroup $U\le\Lambda$, the index $[\Lambda:U]$ counts its cosets. If this number is finite, then $U$ has full rank in $\Lambda$. Our observations concern a finite-index lattice $N\le\Z^E$. Write
+\[
+ N_A=N\cap\R^A=N\cap\Z^A,\qquad n(A)=[\Z^A:N_A].
+\]
+The section $N_A$ keeps points whose coordinates outside $A$ are zero. The projection $\pi_A N$ drops the other coordinates from \emph{all} points. These operations need not agree. For example $N=\{(x,y)\in\Z^2:x+y\equiv0\pmod p\}$ has horizontal section $p\Z$ and horizontal projection $\Z$. The label set is part of each reading.
+
+The \emph{fiber} $\cC(n)$ is the collection of all finite-index lattices giving the same readings. It is finite. Each lattice contains $n(E)\Z^E$ because its quotient group has order $n(E)$. So each is determined by a subgroup of a fixed finite quotient. We assume the fiber is nonempty.
+
+\head{The metric and the size of one cell}
+A Euclidean metric is given by a positive definite symmetric Gram matrix $G$ with $\langle x,y\rangle_G=x^{\mathsf T}Gy$. The standard metric has $G=I$. Diagonal weights $t_i>0$ mean $G=\operatorname{diag}(t_i)$, so axis $i$ has length $\sqrt{t_i}$. Block orthogonality means $G=G_S\oplus G_T$. Coordinates within a block can then have nonzero inner products. Changing $G$ changes lengths while leaving the indices fixed.
+
+If the rows of $B$ are a basis of a rank-$r$ lattice $U$, its covolume is
+\[
+ \Vol_G(U)=\det(BGB^{\mathsf T})^{1/2}.
+\]
+It measures a fundamental cell in the span of $U$. An integer basis change has determinant $\pm1$ and preserves this number. For equal ranks $\Vol_G(U)=[\Lambda:U]\Vol_G(\Lambda)$ by taking coset representatives to tile a cell. In the standard grid metric, $\Vol(N_A)=n(A)$. Set $\Vol(0)=1$. For $r>0$, the normalized volume $\Vol_G(U)^{1/r}$ expresses the average spacing per dimension on a multiplicative scale.
+
+A subspace is rational relative to $\Lambda$ if it is spanned by lattice vectors. A sublattice $U$ is saturated, or primitive, if $U=\Lambda\cap\operatorname{span}_{\R}U$. Replacing $U$ by this intersection is saturation. It preserves rank and can only reduce volume. Equivalently $\Lambda/U$ has no torsion, so a basis of $U$ extends to a lattice basis. A slanted rational section is just as eligible as a coordinate section in the optimization.
+
+\page{9b}{The canonical filtration and its slopes}{sec:polygon}
+Use logarithms to base two. At each rank take the least log covolume of a section. These minima exist. The wedges of $r$ distinct vectors of a lattice basis, in order, form a basis for a lattice in the $r$th exterior power. The length of a wedge of $r$ vectors is the volume they span. Bounded length therefore allows only finitely many wedge values. Take the lower convex boundary of the rank--cost points. Its successive line segments have strictly increasing slopes.
+
+\head{Why the corners give a chain}
+A price $\lambda$ is the reward, in log volume units, for including one more dimension. For a fixed price minimize $q_\lambda(U)=\log\Vol(U)-\lambda\rk U$ over saturated sections. For two such sections $U,V$, let $W=U\cap V$ and let $D$ be the saturation of $U+V$. We have
+\[
+ q_\lambda(W)+q_\lambda(D)\le q_\lambda(U)+q_\lambda(V).
+\]
+Indeed ranks add by the dimension formula for rational subspaces. Extend a basis of $W$ in each section. Project the added vectors perpendicular to $W$. Their combined volume is at most the product of their separate volumes, since further orthogonal projection cannot increase volume. This gives the inequality before saturation and hence afterward.
+
+At a corner a supporting line of intermediate slope selects one rank. Two minimizing sections would have a minimizing intersection of that rank, so they agree. If $U,V$ minimize at prices $\lambda<\mu$ respectively, then
+\[
+ 0\le q_\lambda(W)+q_\mu(D)-q_\lambda(U)-q_\mu(V)
+ \le-(\mu-\lambda)(\rk U-\rk W).
+\]
+Thus $U\subseteq V$. The successive corner sections form the \emph{canonical filtration}, also called the Harder--Narasimhan filtration. A stage here means its real span. A point lying inside a straight segment is not a corner.
+
+\head{Starting and finishing costs}
+For a saturated $U\le\Lambda$, the quotient lattice $\Lambda/U$ is realized by projecting $\Lambda$ perpendicular to the span of $U$. An extended basis gives a block triangular volume calculation,
+$\Vol(\Lambda)=\Vol(U)\Vol(\Lambda/U)$. The first and last slopes of a nonzero lattice are
+\[
+ \mu_{\rm first}(\Lambda)=\min_{0\ne U\le\Lambda}\frac{\log\Vol(U)}{\rk U},
+ \qquad
+ \mu_{\rm last}(\Lambda)=\max_{U\subsetneq\Lambda}
+ \frac{\log\Vol(\Lambda/U)}{\rk\Lambda-\rk U},
+\]
+using saturated sections in the maximum. These are the extreme secant slopes from the two endpoints of the polygon. In the minimum saturation is harmless.
+
+The dual lattice $\Lambda^\vee$ consists of linear functionals on its real span taking integer values on $\Lambda$. Its metric is the dual metric, with matrix $G^{-1}$ in dual coordinates for a full-rank lattice. A dual basis has reciprocal cell volume. The dual of $\Lambda/U$ is the section of $\Lambda^\vee$ annihilating $U$. Conversely every saturated dual section is of this form by taking its common kernel, given by integer equations in a lattice basis. Hence
+\[
+ \mu_{\rm last}(\Lambda)=-\mu_{\rm first}(\Lambda^\vee).
+\]
+These definitions use the lower polygon convention of \cite{prev}. The strict cut criterion below agrees with \cite[Corollary 1.31]{grayson}.
+
+\page{9c}{How to test one proposed stage}{sec:interval}
+Fix $\varnothing\ne S\subsetneq E$, $T=E\setminus S$ and a block-orthogonal metric. For each $N\in\cC(n)$ set
+\[
+ K=N_S,\qquad P=\pi_TN,\qquad
+ a(N)=\mu_{\rm last}(K),\qquad b(N)=\mu_{\rm first}(P).
+\]
+Call a stage \emph{forced} if its span occurs in every fitting lattice. Here $K$ spans $\R^S$ and $N/K$ with its quotient metric is $P$. The number $a$ is the last price needed inside $S$. The number $b$ is the first price at which adding dimensions outside $S$ becomes competitive.
+
+\panel{\textbf{Single-lattice criterion.} The section $K$ is uniquely optimal at price $\lambda$ precisely for $a(N)<\lambda<b(N)$. Its span is a stage if and only if $a(N)<b(N)$.}
+\proofstart Beating every smaller saturated section requires $\lambda>a$, by the formula for the last slope. The larger sections containing $K$ correspond to nonzero saturated sections of $P$. By quotient volume, the change in score on passing to a larger section is exactly the score of its projected section. Beating them all therefore requires $\lambda<b$.
+
+For any other competitor use the inequality of \S9b with $K$. Its meet with $K$ is smaller or equal and their saturated sum is larger or equal. At least one comparison is strict. The competitor must have larger score. At an endpoint the extremal secant is attained, so strict optimality fails. Finally, a unique minimizing section is exposed at a corner, and every corner has an open interval of exposing prices.\done
+
+\head{What a coordinate observer can certify}
+In a diagonal metric, reflection in any axis preserves every reading and is an isometry. The unique stage of a given rank is carried to the stage of that rank in the reflected lattice. Thus a span common to every lattice in a fiber must be invariant under all such reflections. Subtracting a reflected vector from the original isolates one coordinate. The common span is therefore a coordinate span. This argument need not hold for general block metrics.
+
+\head{Finite codes and integral lifts}
+A linear code $C\le\F^m$ is a vector subspace. Its words are vectors and its subcodes are subspaces. The support of a word is the set of its nonzero positions. Reduction of $z\in\Z^m$ modulo $p$ is denoted $\bar z$. The lift $\Lambda(C)$ is the inverse image of $C$ under reduction. It contains $p\Z^m$, so it has full rank. The row code of a matrix is the span of its rows. Its null code is the kernel on column vectors. We identify coordinate rows and columns by transpose when speaking of the same word.
+
+An invertible diagonal matrix over $\F$ multiplies individual coordinates by nonzero residues, called units. This can change the lengths of short lifts even though the represented matroid is unchanged. For example the words spanned by $(1,1)$ and by $(1,2)$ modulo $5$ have different shortest nonzero integral lifts. Optimizing over units is part of using a projective class as metric data.
+
+\page{10}{What the four lattice assertions say}{sec:metrics}
+Keep the assumptions of \S9c. Two statements about an unknown lattice look similar. Each fitting lattice may have its own exposing price. A stronger demand is that one price should work for all of them.
+
+The two open-interval questions are governed by
+\[
+ \gJ=\min_{N\in\cC(n)}(b(N)-a(N)),\qquad
+ \gS=\min_{N\in\cC(n)} b(N)-\max_{N\in\cC(n)}a(N).
+\]
+The stage occurs in every fitting lattice exactly for $\gJ>0$. A single price exposes it in every fitting lattice exactly for $\gS>0$. Equal endpoints do not give a strict corner.
+
+\head{Prime exponent and independent scalings}
+We call the profile $n$ a prime-exponent profile if all singleton indices divide the same prime $p$. Assume this now. Then $Q=\Z^E/N$ is generated by the images of the coordinate vectors, each killed by $p$. It is a vector space over $\F$. Its generators form a matrix representing $M$, since
+\[
+ n(A)=|\im(\Z^A\longrightarrow Q)|=p^{r_M(A)}.
+\]
+Conversely each representation of these ranks gives a lattice by taking the inverse image of the null code. On nonzero lattices and arbitrary codes put
+\[
+ \theta_G(\Lambda)=2^{\mu_{\rm first}(\Lambda)}
+ =\min_{0\ne U\le\Lambda}\Vol_G(U)^{1/\rk U},\qquad
+ \rho_G(C)=\min_\Delta\theta_G\bigl(\Lambda(\Delta C)\bigr),
+\]
+where $\Delta$ ranges over invertible diagonal matrices over $\F$. On $x=[X]$ put $\ell_x=\rho_{G_S^{-1}}(\row X)$, and on $y=[Y]$ put $r_y=\rho_{G_T}(\ker Y)$.
+
+In the block form of \S1 we have $K=N_S=\Lambda(\ker X)$. A dual vector $\phi$ on $K$ has $p\phi$ integral since $p\Z^S\le K$. It takes integer values on $K$ exactly when the reduction of $p\phi$ annihilates $\ker X$. Thus $pK^\vee=\Lambda(\row X)$. Further, $\pi_TN=\Lambda(\ker Y)$ because the upper value can be canceled using $S$. Consequently $2^{-a}=\theta_{G_S^{-1}}(pK^\vee)/p$ and $2^b=\theta_{G_T}(\pi_T N)$. Column scalings on either side of an edge are independent. This proves the product formula of \cite[Corollary 4]{prev} for these metrics,
+\begin{equation}
+ 2^{\gJ}=p^{-1}\min_{(x,y)\in\Gamma}\ell_x r_y,\qquad
+ 2^{\gS}=p^{-1}\min_{x\in\cA}\ell_x\,\min_{y\in\cB}r_y. \tag{7}
+\end{equation}
+\panel{For a fixed metric the exact implication diagram is
+\[
+ \text{(1) rectangular}\ \Longrightarrow\
+ \text{(2) joint attainment}\ \Longleftrightarrow\
+ \text{(3) equal gaps}\ \Longrightarrow\
+ \text{(4) same answer}.
+\]
+Here (2) means that one lattice attains both $\max a$ and $\min b$, and (4) compares the two strict tests. Indeed $\gJ-\gS$ is the minimum over the fiber of the nonnegative sum $(b-\min b)+(\max a-a)$. By (7), in prime exponent (2) and (3) mean the two optimizer sets meet along an edge. Strict answers differ exactly for $\gS\le0<\gJ$.}
+
+\page{11}{Every missing pair has a metric witness}{sec:detect}
+\claim{Theorem E}
+For a prime-exponent profile, rectangularity is equivalent to equality of the two gaps for \emph{every} positive definite metric with the two coordinate blocks orthogonal. It is also equivalent to agreement of the strict tests for every such metric. Rational Gram matrices suffice. The operation varies the geometry while keeping every index measurement fixed. It allows cross terms within a block.
+
+\head{Exposing a prescribed code}
+Fix $C_0\le\F^m$ of dimension $d>0$. There is a rational positive definite Gram matrix under which $C_0$ is the unique minimizer of $\theta_G(\Lambda(C))$ among all $d$-dimensional codes. For $d=m$ this is automatic. Otherwise choose a basis of $C_0$ in column form $\binom{I_d}{D}$ after reordering coordinates. Lift $D$ to integers and append the last $m-d$ coordinate vectors. This gives a unimodular basis (determinant $\pm1$). In this integral basis take Gram matrix
+\[
+ \operatorname{diag}\bigl(I_d+\one\one^{\mathsf T},\,H_0^2 I_{m-d}\bigr),
+ \qquad H_0^{1/m}>(d+1)^{1/(2d)},\quad H_0\in\Z_{>0},
+\]
+where $\one$ is the column of ones. The first block has determinant $d+1$ by its eigenvalues and embeds isometrically as the integer vectors of coordinate sum zero in $\R^{d+1}$, by appending the negative sum.
+
+Any $j$ independent integral rows in this block have squared volume at least $j+1$. Choose $j$ independent columns in the enlarged matrix. For each basis column there is another column outside the basis with nonzero coefficient at that basis position, since all columns sum to zero. Replacing the indicated column gives $j$ distinct additional nonzero minors. Cauchy--Binet gives the bound. The normalized bound $(j+1)^{1/(2j)}$ decreases strictly with $j$ by strict concavity of $\log(1+x)$. At rank $d$ equality requires the full first-block lattice by the index formula. That lattice lies in the lift exactly for $C=C_0$.
+
+Any section leaving this block has a nonzero maximal minor involving an exterior coordinate, by extending a nonzero exterior column to a basis. In the enlarged matrix its absolute value is at least $H_0$, whence the normalized volume is at least $H_0^{1/m}$. This proves the claimed unique minimum, attained by the whole first block. The zero-dimensional code has no competitor.
+
+\head{From codes to the two strict tests}
+Given a missing pair in $\cA\times\cB$, use this construction for a specific left row code and right null code, taking the inverse Gram matrix on the primal left. Even after optimizing all unit scalings the two target classes are unique optimizers. Equality of scaled codes would give projective equivalence by row operations and column scaling. The left and right targets cannot coexist, so $\gJ>\gS$ by finiteness. Scaling lengths on $T$ by any positive rational $\lambda$ adds $\log\lambda$ to both gaps. Choose $2^{-\gJ}<\lambda<2^{-\gS}$ to separate the strict answers. The converse follows from (7).\done
+
+The new Gram matrices need not preserve individual coordinate reflections. This result concerns a specified coordinate stage. It does not assert that every universally forced span in the enlarged metric setting is coordinate.
+
+For one fixed geometry, agreement of strict tests for \emph{all} relative block dilations is equivalent just to numerical equality, by the same shift. Section 4 of \cite{prev} implements rational ratios in the standard metric by integer block dilations and a corresponding change of profile.
+
+\page{12}{Why diagonal weights can miss the obstruction}{sec:four}
+\claim{Theorem F}
+For each prime $p\ge7$ there are connectivity-two cuts with nonrectangular $\Gamma$ and $\gJ=\gS$ for every positive diagonal metric. They retain this property with arbitrary positive multiplicities of the represented columns of $L$ and $Z=R^*$. On the right we repeat columns in the dual representation, then dualize back. This is called series extension in the primal matroid. This concerns the two specified lists of coordinates.
+
+\head{A weighted four-point lemma}
+Take a two-dimensional row code whose nonzero columns form exactly four distinct labeled directions with positive multiplicities and no zero columns. A shape is their ordered projective class. A pairing of the labels is \emph{harmonic} if one pair can be sent to the axes and the other to the diagonals $(1,\pm1)$. The three pairings give three shapes for $p\ge7$. If a set of allowed shapes contains at least two of these three, some allowed harmonic shape minimizes $\rho_G$ for any positive diagonal Gram matrix $G=\operatorname{diag}(t_i)$.
+
+\proofstart Use the following trial formula for the minimum over the allowed scaled codes $C'$. The formula is
+\[
+ \min_{C',P,D}\bigl[p^{2(r-h)}\det(PGP^{\mathsf T})\bigr]^{1/(2r)},\qquad
+ D\le C'\cap\row(\bar P),\quad h=\dim D.
+\]
+Here $P$ has $r>0$ independent integral rows. The coefficient lattice of rows reducing into $D$ has index $p^{\rk\bar P-h}\le p^{r-h}$, so each trial bounds the true minimum above. Conversely take a minimizing saturated section in the lift and let $P$ be a basis of its real span intersected with the full grid. Primitivity gives $\rk\bar P=r$, and taking the full intersection for $D$ attains equality. This proves the formula, even allowing nonprimitive trials.
+
+Choose an optimum primitive in the integer grid. If $h\le1$, transfer $D$ to any other shape by scaling. Indeed a nonzero word vanishes on precisely one parallel class or on none, and both patterns with any specified vanishing class are available for four points over $p\ge7$. Thus assume $h=2$, so $D=C'$.
+
+Call a position free if its axis belongs to the real row span. Its axis splits off integrally by primitivity, and its volume factor is fixed. For two nonfree columns $i,j$ of the same class, copy either over the other. Deleting a nonfree column preserves rank, and the copied rows still contain a scaled code modulo $p$ because the two code coordinates are proportional. By Cauchy--Binet, $\det(PGP^{\mathsf T})=\sum_{|J|=r}\det(P_J)^2\prod_{j\in J}t_j$, with $P_J$ the selected columns. Write this as
+\[
+ D_0+t_i E_i+t_j E_j+t_it_j E_{ij}
+\]
+with nonnegative coefficients. The new determinants are $D_0+(t_i+t_j)E_i$ and $D_0+(t_i+t_j)E_j$. Neither can decrease. Averaging with weights $t_i,t_j$ gives $E_{ij}=0$ and then $E_i=E_j$. A pair of independent columns would extend to a basis. Hence they are dependent and, being nonzero with equal positive contributions, are equal up to sign.
+
+Split off all free axes and adjust signs. Fold each remaining class to one column whose weight is the sum of its weights. The resulting row basis stays primitive since repeating coordinates with signs is a split injection and the original nonfree lattice was saturated. Free positions can take arbitrary code values. A replacement on the folded positions that fits a new scaled projected code thus gives a trial of the original rank after repetition and restoration of the axes.
+
+\page{13}{A family invisible to all diagonal metrics}{sec:family}
+\claim{Completion of the weighted lemma}
+With at most three folded columns, the projected configurations agree up to projectivity and scaling. With four, a folded rank of four allows any shape. At rank three the reduced row space is a hyperplane whose normal has support at least three, since it contains the scaled two-dimensional code. Every four-point shape fits after scaling. On that support the desired columns have a dependence using all coefficients. For three columns this follows from pairwise independence. For four the dependence space is a plane, and the four coordinate hyperplanes cut proper subspaces which cannot cover it since $p>4$. Scale to the prescribed normal.
+
+The remaining folded rank is two. Order the four weights $a\le b\le c\le d$. The determinant is the sum of pair weights times squared integral two-column minors. All six minors are nonzero modulo $p$ because the two reduced rows span the projected code. Relative to the baseline of all minors of absolute value one, any minor of absolute value at least two outside the first pair costs at least $3ac$. Otherwise the last pair is unimodular and the first two columns in that basis have both entries $\pm1$. Their directions are different, so this is harmonic. Of two allowed harmonic partitions at least one pairs the first position with the second or third. Putting that pair on the diagonals and the others on the axes costs at most $3ac$ above baseline. Thus a nonharmonic optimum can always be replaced by an allowed harmonic one. This proves the lemma.\done
+
+\head{The incidence constraint}
+Take $L=U_{2,4}$ and $Z=U_{2,4}\oplus M(K_4)$, initially without repetitions. Use $H=V$, $f=\id$, and identify $H^*$ with the plane of coordinates $(a,b)$, slope $b/a$. Here $K_4$ is the complete graph on four vertices. Its graphic matroid has the six edges as labels and forests as independent sets. Represent this summand in the sum-zero space of $\F^4$ by edges $e_i-e_j$. Cycles give signed sums of zero and forests are independent by removing leaves. Set
+\[
+ g(a,b)=\bigl((a,b),(a,-a,b,-b)\bigr),\qquad
+ D=\proj^1(\F)\setminus\{\infty,0,1,-1\}.
+\]
+Take the four left annihilator points to be $\infty,0,-1,x$ and the four right uniform points $\infty,0,1,w$, where $x,w\in D$, $x\ne w$. Define $M$ by Lemma 1 from one such pair. We claim its entire relation, in these coordinates, is
+\begin{equation}
+ \Gamma=\{(x,w)\in D^2:x\ne w\}. \tag{8}
+\end{equation}
+
+The graphic flat for a partition has span given by sum zero on each part, since edges within each part span its differences. On the plane $(a,-a,b,-b)$ the possible traces are zero, full, the two axes and the two diagonals. The singletons in a partition give $a=0$ or $b=0$, and the two nontrivial cross pairings give $a=\pm b$. Each of these four lines occurs. For a general right subset the trace is the intersection of its two summand pullbacks. These dimensions and the incidences against the left annihilators in (2) depend only on the indicated equalities and inequalities. Hence all pairs in (8) realize the same $M$.
+
+Here the graphic summand provides a fixed reference for the two different triples. At the level of \S5 the left unmatched point can collide with the fourth uniform point on the right, while the two sets of harmonic optimizers will avoid one another. We next check that a different embedding cannot remove such a collision.
+
+\page{14}{Consequences for the observer}{sec:obs}
+\claim{Completion of Theorem F}
+Every representation of $Z$ splits by the direct sum rank. The graphic component is rigid. Normalize the three star edges to a basis. The triangles through the center put the other edges in the form $e_i-c_{ij}e_j$ in this basis, with nonzero constants. The last triangle gives $c_{13}=c_{12}c_{23}$, so diagonal rescaling makes all constants one. This is the stated difference representation.
+
+In any witness both projections of $g$ are injective, since the trace dimensions for each whole summand alone are zero. The trace for the whole uniform summand together with edges $12,34$ is two, so the graphic image must be exactly their span. Use the graphic projection to fix the coordinates $(a,b)$ above and transport the uniform plane by its projection. For each of the four graphic lines, the dimension of the trace of a uniform singleton together with the corresponding graphic flat tests coincidence with that line. This pins the first three uniform points and forces $w\in D$. Testing left singletons against right traces by (2) pins the first three left annihilators and forces $x\in D$, $x\ne w$. The two labeled triples make $x,w$ parameters of the minor classes themselves. This proves (8).
+
+For a triple $\infty,0,1$ the harmonic fourth points are $-1,2,1/2$, by exchanging the roles of the pairs. For $\infty,0,-1$ negate these. Thus the allowed harmonic sets on the two sides are respectively $\{-2,-1/2\}$ and $\{2,1/2\}$, disjoint for $p\ge7$. The right code is an orthogonal direct sum under diagonal weights. Its optimized factor is the smaller summand factor, since intersection with one summand and projection to the other give a lower volume bound by the product of those two section volumes (the projections need not be saturated), and summand trials give the reverse bound. The graphic factor is constant across $w$. The weighted lemma gives simultaneous optimal harmonic choices, and (8) accepts them. Repetition of columns leaves these incidence arguments unchanged and the lemma permits all multiplicities. Equation (7) proves Theorem F.\done
+
+\head{What a time series reveals}
+For a finite random variable $D$, entropy is $H(D)=-\sum_d \Pr(d)\log\Pr(d)$ over its positive probabilities. Mutual information is $I(U;V)=H(U)+H(V)-H(U,V)$. It measures how many bits one observation tells us about another.
+
+Choose $m$ with $m\Z^E\le N$. In the grid modulo $m$, choose one coset of $N/m\Z^E$ uniformly and keep it fixed. At each tick sample independently and uniformly from this coset \cite[\S11]{prev}. A view keeps coordinates $J$. Every sample reveals the projected coset $D$ and is uniform there by equal fiber sizes. Its law depends only on $D$. Hence two disjoint nonempty time blocks $U,V$ in that view are independent given $D$. As each determines $D$, expanding their entropies conditional on $D$ gives $I(U;V)=H(D)$. All projected cosets are equally likely, so the predictive information is
+\[
+ E_J=\log[\Z^J:\pi_JN]=\log n(E)-\log n(E\setminus J).
+\]
+Indeed the map from $\Z^E/N$ onto $\Z^J/\pi_JN$ has kernel $\Z^{E\setminus J}/N_{E\setminus J}$. Thus $E_E-E_{E\setminus A}$ recovers $\log n(A)$. In prime exponent it recovers the full labeled rank table. When Theorem A certifies rectangularity, one common strict price exists exactly when every fitting lattice has the stage. In general, equality of the gaps requires the optimizer incidence test or another certificate. The amount $E_E-E_S-E_T=k\log p$ of shared information alone cannot decide it. Keeping only the best reading at each view size also discards the labels needed by the test.
+
+\page{14a}{What the measurements imply}{sec:implications}
+\head{Equality of decisions can hide different gaps}
+Theorem F disproves the converse from simultaneous attainment to free combination, even if we vary every diagonal weight. To see the remaining distinction in the standard metric, here is a self-contained special case of the four-line calculation of \cite[Theorem 7]{prev}.
+
+Take $p\ge17$ and two rank-two lists with all four directions linked, as in \S7. Use multiplicities $(1,2,3,3)$ on the left and $(1,3,2,3)$ on the right, with labels in the same order. By the plane test the labeled shapes must agree, using annihilator points on the left. A plane and its dual are identified projectively by any nonzero alternating form, so harmonic partitions are unchanged. The two codes in (7) are exactly the row codes of these two lists, up to independent scalings.
+
+For either list a word with the smallest possible nonzero support uses six positions. Zero reduction costs length at least $p$ for a nonzero vector. Otherwise there are at least six nonzero coordinates. Unit scalings make the six entries one, so the rank-one minimum is $\sqrt6$. For a trial of rank $r\ge3$ in \S12 the index factor alone is at least $p^{1-2/r}\ge p^{1/3}>\sqrt6$ and the squared integral volume is at least one. At rank two with $h<2$ the factor is at least $\sqrt p$. Thus any improvement requires two rows retaining full code rank.
+
+Select one column per class uniformly and independently from those two rows. The expected weighted sum of squared minors for the selected columns is the sum of all cross-class squared minors of the full matrix. The remaining minors contribute nonnegative squares. Thus this expectation is a lower bound for the full squared volume. The four weights in increasing order give baseline $29$. As in \S13, a minor larger than one in absolute value outside the lightest pair raises the sum to at least $38$. Otherwise the lightest pair forms the two diagonals, giving exactly $35$. This last value is attainable by repeating the displayed axes and diagonals, which have a unimodular minor.
+
+The left minimum requires pairing $12|34$ and the right minimum requires $13|24$. These shapes differ. Since $35<36<38$, each factor equals $35^{1/4}$ for its required shape and $\sqrt6$ otherwise. Matching either required shape attains $35^{1/4}\sqrt6$ jointly. Thus
+\[
+ 2^{\gS}=\sqrt{35}/p,\qquad 2^{\gJ}=\sqrt[4]{1260}/p .
+\]
+Both tests fail, although the gaps differ. This establishes the other failed converse in \S10.
+
+\head{How to use the result}
+First recover the labeled ranks in the prime-exponent case. Test the certificates on the two minors. If every separately possible pair can coexist, compute two independent optima. Otherwise, check whether a left maximizer and a right minimizer share a certificate. If they do, the same shortcut still gives the exact gap.
+
+If their profiles are disjoint for every optimum pair, the independent gap is too small. A positive independent gap still certifies the stage. A nonpositive one is inconclusive until the joint minimum is tested. For that minimum, use (6) and minimize each factor separately within each nonempty rectangle. The least resulting product divided by $p$ gives $2^{\gJ}$. At connectivity two this takes at most $(p-2)!$ pairs of local optimizations, even when the number of coordinate labels grows.
+
+\page{15}{An exact test over all diagonal weights}{sec:diag}
+Theorem F rules out a universal implication from incompatibility to a diagonal witness. For a particular prime-exponent profile one can still eliminate the quantifier over all integer lattices in the metric optimization.
+
+\claim{Proposition G}
+For each side let $\mathcal O_-$ and $\mathcal O_+$ be the families of subsets of its separately extendable classes occurring as the \emph{entire} set of minimizers of its factor as the positive diagonal weights vary. Both families are determined by finite systems of polynomial inequalities over the reals. Then a strict discrepancy of numerical gaps is possible for some diagonal weights precisely when
+\[
+ \exists U\in\mathcal O_-,\ \exists V\in\mathcal O_+
+ \quad \Gamma\cap(U\times V)=\varnothing .
+\]
+Equivalently some such weights give opposite strict answers. Positive rational axis lengths suffice for either existence statement.
+
+\proofstart Work in dimension $m$ on either code factor separately, using the dual weights on the left. Divide the squared axis lengths $t_j$ by their minimum. This has no effect on minimizers. Since the lift contains each $p e_j$, the optimum normalized volume is at most $p$. For a minimizing integral row basis $B$ of rank $r$ in a scaled lift, Cauchy--Binet gives
+\[
+ \sum_{|J|=r}\det(B_J)^2
+ \ \le\ \sum_{|J|=r}\det(B_J)^2\prod_{j\in J}t_j
+ \ =\ \Vol_G(B)^2\ \le\ p^{2r}.
+\]
+Thus every signed maximal minor is in $[-p^r,p^r]$. This is an effective finite list of candidate row spaces. Choose a nonzero minor as a pivot, put the pivot columns in identity form over $\mathbb Q$, and recover each other entry as a signed ratio by Cramer's rule. One can simply take all such ratios as a finite superset.
+
+For each resulting rational row space intersect it with the chosen scaled lift, a full lattice in that space since the lift contains $p\Z^m$. Take an integral basis by clearing denominators and solving integer linear equations and congruences. Its squared volume is a polynomial in the $t_j$ as displayed above. These genuine sections include every needed minimum by saturation. Run over the finite unit choices. Compare two positive trial polynomials of ranks $r,s$ by taking powers $s,r$ respectively. Testing exactly which classes minimize is therefore a finite Boolean combination of polynomial comparisons, decidable by real closed field quantifier elimination.
+
+The two sets of weights are independent, with inversion on the left a bijection. Now (7) proves the criterion. A strict numerical difference persists under a small perturbation by continuity of the finite minima. Rational lengths are dense, and a further rational block dilation separates the strict tests as in \S11.\done
+
+\head{Scope beyond prime exponent}
+The scalar equivalences of \S10 always hold. For general $n$, put $Q=\Z^E/N$ and let $Q_A$ be generated by the images of axes in $A$. The finite group $Q$ and each $Q_A$ split into their prime-power parts. Thus each prime sees exactly the corresponding part of each index. Conversely the Chinese remainder theorem realizes all such choices together by intersecting the kernels. The two records needed are $N_S$ and $\pi_TN$, the respective kernels into $Q_S$ and $Q_T/(Q_S\cap Q_T)$.
+
+If each prime allows arbitrary combinations of its records, the gaps agree by splicing the two optimizing records. For elementary components this follows from rectangularity and independent scalings. Another sufficient case is a cyclic $I=Q_S\cap Q_T$ in every realization of a component \cite{prev}. Identify the two copies of $I$ from any left and right witnesses and quotient $Q_S\oplus Q_T$ by the graph of the negative identification. The orders $|I|=n(S)n(T)/n(E)$ and $|Q_A\cap I|=n(A)n(T)/n(A\cup T)$ for $A\subseteq S$ and their right analogues are fixed within the component. A cyclic group has a unique subgroup of each possible order, so all cross intersections and hence mixed readings are preserved.
+
+\page{16}{Prior work and the next theorem}{sec:prior}
+\head{Existing results and direct consequences}
+The subgroup gluing theorem, the optimization over the two neighboring lattices, the cyclic case, projective matching for fixed plane arrangements, the four-line example and the information formulas appear in \cite{prev}. Equations (1)--(3) are linear algebra applied to that setting. The weighted argument in \S12 adapts the copying method of \cite[\S6]{prev}. The zero pattern on a line has a close antecedent in strands across exact 3-separations \cite{geelen,oxley}. Those papers work with minimal subsets and abstract extensions. Here the indices are hyperplanes of one restriction and a dual restriction.
+
+Hlin\v{e}n\'y \cite{hlineny} uses intersections with a represented boundary and the resulting rank loss. The closest precedent for (6) is Kr\'al' \cite[\S4.2 of the manuscript]{kral}. He already groups subsets by indistinguishability and records \emph{sets} of subspaces per class for a representation relative to a boundary. For the broader theory of indistinguishability see \cite{funk}. The equal-level basis tables, the use of the dual restriction, and (4) let us test a specified pair of projective minor classes without first constructing a representation of $M$ or assuming bounded branch-width.
+
+Baker--Lorscheid \cite{baker} identify rescaling classes with maps from the foundation. Thus one may read (6) on field-valued foundation points. Equivalently, on the finite sets of field points, pullback from the two minors maps the tensor product of their algebras of $\F$-valued functions to the functions on $\cR(M)$. After restricting functions to the projections, this map is injective exactly for rectangularity. Indeed products of single-point indicators form a basis, with disjoint pullbacks, and a missing pair kills its basis vector. This direct reformulation still uses the full space. Theorem A supplies a separate-side test.
+
+The tensor product theorem in \cite[Theorem A]{blwz} uses a common restriction modular on both sides or special hypotheses involving $\Theta_n$. Its Theorem C treats 2-sums, and Corollary 5.6 explains the foundation of the family attaining Theorem C here. Theorem D here uses two disjoint flats on opposite dual sides and a residual minor. Flag moduli \cite{jarra} describe the one-sided quotient conditions. For represented hyperplane normals see \cite{fu}. Modular cuts, oriented extension spaces, amalgamation and representable polymatroids \cite{crapo,sturmfels,csirmaz,rajan} address related extension or dimension questions. None of those definitions alone imposes every prescribed mixed basis test on two fixed classes.
+
+\head{Assessment and next target}
+The sources checked gave no direct statement of the sharp cover theorem, the two-flat pullback or the metric separation in Theorems E--F. The search was targeted and cannot establish priority. The linear exposure and basis tests are elementary deductions. Universality \cite{mnev,cartwright} cautions against assuming simple realization spaces. The scheme surjection in \cite[Theorem 5.3]{cartwright} need not be onto on $\F$-points and provides no hardness result here.
+
+\textbf{Next theorem to seek.} Determine $B_p(3)=\max_{\lambda(S)=3}\operatorname{bc}(\Gamma_p(M,S))$, where $\lambda(S)=k$ in this note. A concrete first goal is to prove or disprove that the maximum is attained with $r(L)=r(Z)=3$. General classes can expose multiple labeled configurations. The missing step is to bound the cover cost of their unions by that of one realizable pair of rank-three lists. Full projective incidence is rigid by \S9, so simply exhausting the plane cannot repeat the line proof.
+
+\page{17}{What the Lean proofs cover}{sec:formal}
+The \href{https://github.com/kummahiih/matroid-representation-compatibility-lean}{verification repository} contains Lean 4 proofs and the declaration map. We state the checked results below with their hypotheses. The abstract rank model lets the same argument work with sets of indices and natural numbers, independently of how the ranks were obtained.
+
+\head{Linear algebra and local counting}
+Use finite-dimensional vector spaces over a field. The mixed dimension is the sum of the left dimension, the lower image dimension and the quotient rank in (1). One upper block realizes a whole mixed dimension table exactly when one map on the lower kernel realizes its prescribed excesses. Invertible linear changes of both ambient spaces and the coefficient space preserve the mixed dimension when the subspaces and maps are transported. Every linear map factors through a space of its rank by a surjection followed by an injection, and the dual of the surjection is injective. For a factored kernel map, the quotient rank plus both trace dimensions equals the boundary dimension plus the pairing rank. 
+
+On a finite partially ordered set, every integer function is the sum over lower intervals of a unique coefficient function. For finite linear data, the count of maps satisfying all inverse image tests equals the weighted sum in (4) with exponents given by the solution space dimensions. 
+\head{The structural criterion}
+Use a common cut with the size, quotient and loss bounds in \S\S2--3. Assume the mixed identity (2) and the elementary pairing rank bounds. Each rank table must recover rank by maximizing the same intersection score over its own bases. Equality of all ranks is equivalent to agreement on perfect pairings at the interior equal levels. Now let each side supply its own family of local choices with traces evaluating the candidate pairings on these levels. A pair admits all the required ranks exactly when both sides accept a common coloring. Free combination is equivalent to intersection of every nonempty retained left profile with every nonempty retained right profile. For finite levels and finite left trace spaces with a joint witness, the number of colorings satisfies the product bound of Theorem A. 
+
+When each link occurs on both sides, exact point coincidences are equivalent to distinct link positions and disjoint allocations for unmatched points away from the links. Every rectangle cover of a finite diagonal needs at least as many rectangles as diagonal entries. 
+\head{The scalar implications}
+For real endpoint functions assume the two separate extrema and the minimum gap are attained. The gaps agree exactly when one index attains both separate extrema. The joint gap is positive exactly when each index admits its own strict price. The separate gap is positive exactly when a common strict price exists. The two positivity tests agree after every common real shift of the gaps exactly when the gaps are equal. If each extremum forces a prescribed class and those classes never occur together, the joint gap is strictly larger. 
+
+\textbf{Limits.} The passages from labeled matroids to this model, the geometric interpretation of (4), projective normalization, the sharp bound as a whole, the minor and rigidity results, the lattice constructions and the information argument are proved on paper. The Lean results concern the indicated algebraic and numerical statements.
+
+\clearpage
+\pdfbookmark[1]{References}{references}
+\begingroup\small
+\bibliographystyle{abbrv}
+\bibliography{matroid-compatibility}
+\endgroup
+\end{document}
